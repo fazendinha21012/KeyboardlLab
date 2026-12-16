@@ -1,0 +1,35 @@
+name: KeyboardLab
+options:
+  bundleIdPrefix: com.yourorg
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  KeyboardLab:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.yourorg.keyboardlab
+      CODE_SIGN_STYLE: Automatic
+      DEVELOPMENT_TEAM: YOURTEAMID
+      TARGETED_DEVICE_FAMILY: "1"
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    entitlements:
+      path: App/KeyboardLab.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.yourorg.keyboardlab]
+  KeyboardLabKeyboard:
+    type: app-extension
+    platform: iOS
+    sources: [Keyboard, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.yourorg.keyboardlab.keyboard
+      CODE_SIGN_STYLE: Automatic
+      DEVELOPMENT_TEAM: YOURTEAMID
+      TARGETED_DEVICE_FAMILY: "1"
+    entitlements:
+      path: Keyboard/KeyboardLabKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.yourorg.keyboardlab]
+    info:
+      path: Keyboard/Info.plist
