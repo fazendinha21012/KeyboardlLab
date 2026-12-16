@@ -1,0 +1,34 @@
+name: Build iOS Unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Archive unsigned
+        run: |
+          xcodebuild -project KeyboardLab.xcodeproj -scheme KeyboardLab \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/K.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            archive
+      - name: Package IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/K.xcarchive/Products/Applications/KeyboardLab.app build/ipa/Payload/
+          cd build/ipa && zip -qry ../KeyboardLab-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: build/KeyboardLab-unsigned.ipa
